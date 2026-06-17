@@ -1,0 +1,7 @@
+use_default_settings: true
+server:
+  secret_key: "changeme"
+search:
+  formats:
+    - html
+    - json
