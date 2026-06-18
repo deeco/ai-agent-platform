@@ -47,3 +47,13 @@ def test_is_allowed_for_caller():
     reg.register(t)
     assert reg.is_allowed("delete_table", caller="admin-agent") is True
     assert reg.is_allowed("delete_table", caller="data-agent") is False
+
+
+from src.platform.tools.catalog import build_default_registry
+
+
+def test_catalog_registers_core_tools():
+    reg = build_default_registry()
+    tools = {t.name for t in reg.list_tools()}
+    assert "sql_query" in tools
+    assert "github_issues" in tools
