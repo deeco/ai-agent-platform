@@ -62,3 +62,19 @@ def test_missing_impl_is_traced():
     events = tracer.get_events()
     assert len(events) == 1
     assert events[0]["error"] is not None
+
+
+def test_approval_required_tool_is_blocked():
+    reg = ToolRegistry()
+    reg.register(ToolDefinition(
+        name="databricks_run_job",
+        description="Trigger a Databricks job",
+        permission=PermissionLevel.WRITE,
+        requires_approval=True,
+    ))
+    policy = PolicyEngine(rules=RULES_DEFAULT)
+    tracer = AgentTracer(agent_id="test", run_id="r3")
+    impl_map = {"databricks_run_job": lambda inp: "job started"}
+    ex = ToolExecutor(registry=reg, policy=policy, tracer=tracer, impl_map=impl_map)
+    with pytest.raises(PermissionError, match="approval"):
+        ex.call("databricks_run_job", caller="any-agent", inputs={})

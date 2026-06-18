@@ -33,6 +33,14 @@ class ToolExecutor:
             )
             raise PermissionError(decision.reason)
 
+        if tool_def.requires_approval:
+            self.tracer.record_tool_call(
+                tool_name=tool_name,
+                inputs=inputs,
+                error="requires_approval: human approval required before execution",
+            )
+            raise PermissionError(f"Tool '{tool_name}' requires human approval before execution")
+
         impl = self._impl.get(tool_name)
         if impl is None:
             self.tracer.record_tool_call(
