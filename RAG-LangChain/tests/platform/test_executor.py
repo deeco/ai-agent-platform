@@ -49,3 +49,16 @@ def test_call_is_traced():
     assert len(events) == 1
     assert events[0]["tool_name"] == "echo"
     assert events[0]["error"] is None
+
+
+def test_missing_impl_is_traced():
+    reg = ToolRegistry()
+    reg.register(ToolDefinition(name="unimplemented", description="x", permission=PermissionLevel.READ))
+    policy = PolicyEngine(rules=RULES_DEFAULT)
+    tracer = AgentTracer(agent_id="test", run_id="r2")
+    ex = ToolExecutor(registry=reg, policy=policy, tracer=tracer, impl_map={})
+    with pytest.raises(NotImplementedError):
+        ex.call("unimplemented", caller="agent", inputs={})
+    events = tracer.get_events()
+    assert len(events) == 1
+    assert events[0]["error"] is not None

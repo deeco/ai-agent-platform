@@ -35,6 +35,11 @@ class ToolExecutor:
 
         impl = self._impl.get(tool_name)
         if impl is None:
+            self.tracer.record_tool_call(
+                tool_name=tool_name,
+                inputs=inputs,
+                error=f"no implementation registered for '{tool_name}'",
+            )
             raise NotImplementedError(f"No implementation registered for tool '{tool_name}'")
 
         try:
