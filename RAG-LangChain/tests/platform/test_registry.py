@@ -3,7 +3,8 @@ from src.platform.registry.schema import ToolDefinition, PermissionLevel
 
 
 def test_tool_definition_requires_name():
-    with pytest.raises(Exception):
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
         ToolDefinition(name="", description="x", permission=PermissionLevel.READ)
 
 
@@ -17,3 +18,4 @@ def test_tool_definition_valid():
     )
     assert t.name == "sql_query"
     assert t.permission == PermissionLevel.READ
+    assert t.allowed_callers == ["data-agent"]
