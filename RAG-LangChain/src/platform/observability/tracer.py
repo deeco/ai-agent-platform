@@ -20,7 +20,7 @@ class AgentTracer:
             {
                 "event_id": str(uuid.uuid4()),
                 "tool_name": tool_name,
-                "inputs": inputs,
+                "inputs": dict(inputs),
                 "output": output,
                 "error": error,
                 "timestamp": time.time(),
@@ -28,7 +28,7 @@ class AgentTracer:
         )
 
     def get_events(self) -> list[dict]:
-        return list(self._events)
+        return [dict(e) for e in self._events]
 
     def to_json(self) -> str:
         return json.dumps(

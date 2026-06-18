@@ -33,3 +33,4 @@ def test_tracer_exports_json():
     export = json.loads(tracer.to_json())
     assert export["agent_id"] == "test-agent"
     assert len(export["events"]) == 1
+    assert export["run_id"] == "run-003"
